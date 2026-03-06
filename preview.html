@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>MDR 分类交互工具（EU 2017/745 Annex VIII）</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#111a33;
+      --card2:#0f1730;
+      --text:#e7ecff;
+      --muted:#a8b3e6;
+      --line:rgba(255,255,255,.12);
+      --ok:#2dd4bf;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --chip:#1b2752;
+      --btn:#233265;
+      --btn2:#1a2550;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      color:var(--text);
+      background: radial-gradient(1200px 700px at 10% 0%, #1b2a64 0%, var(--bg) 45%) fixed;
+    }
+    header{
+      padding:28px 18px 10px;
+      max-width:1100px; margin:0 auto;
+    }
+    h1{ font-size:22px; margin:0 0 6px; letter-spacing:.2px;}
+    .sub{ color:var(--muted); font-size:13px; line-height:1.5; }
+    .wrap{ max-width:1100px; margin:0 auto; padding:14px 18px 28px; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns:1fr; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 16px;
+      background: rgba(255,255,255,.03);
+      border-bottom:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .card .hd .title{ font-weight:700; font-size:14px; }
+    .card .bd{ padding:16px; }
+    .row{ display:grid; grid-template-columns: 180px 1fr; gap:10px; align-items:start; margin-bottom:12px; }
+    @media (max-width: 560px){
+      .row{ grid-template-columns: 1fr; }
+    }
+    label{ color:var(--muted); font-size:13px; display:flex; gap:8px; align-items:center; }
+    select, input[type="text"]{
+      width:100%;
+      background: rgba(10,16,34,.65);
+      border:1px solid var(--line);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      outline:none;
+      font-size:14px;
+    }
+    select:focus, input[type="text"]:focus{ border-color: rgba(45,212,191,.6); box-shadow: 0 0 0 3px rgba(45,212,191,.15); }
+
+    .hint{
+      color: var(--muted);
+      font-size:12px;
+      margin-top:6px;
+      line-height:1.45;
+    }
+    .pillbar{ display:flex; flex-wrap:wrap; gap:8px; }
+    .pill{
+      background: rgba(27,39,82,.75);
+      border:1px solid rgba(255,255,255,.10);
+      color: var(--text);
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      display:flex; gap:8px; align-items:center;
+    }
+    .pill .k{ color: var(--muted); }
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; }
+    button{
+      background: linear-gradient(180deg, rgba(35,50,101,.95), rgba(26,37,80,.95));
+      border:1px solid rgba(255,255,255,.14);
+      color: var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-size:13px;
+    }
+    button:hover{ filter: brightness(1.08); }
+    button:active{ transform: translateY(1px); }
+    .ghost{
+      background: rgba(17,26,51,.55);
+    }
+
+    .result{
+      padding:14px 16px;
+      border-top:1px solid var(--line);
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      font-weight:800;
+      padding:8px 12px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      width: fit-content;
+    }
+    .b1{ box-shadow: 0 0 0 3px rgba(45,212,191,.12); }
+    .b2{ box-shadow: 0 0 0 3px rgba(251,191,36,.12); }
+    .b3{ box-shadow: 0 0 0 3px rgba(251,113,133,.12); }
+    .mini{
+      color: var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+    .rulebox{
+      background: rgba(10,16,34,.6);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      padding:12px;
+    }
+    .rulebox h3{ margin:0 0 8px; font-size:13px;}
+    .rulebox ul{ margin:0; padding-left:18px; color:var(--muted); font-size:12px; line-height:1.55;}
+    .hr{ height:1px; background: var(--line); margin:12px 0; }
+
+    /* term tooltips */
+    .term{
+      display:inline-flex; align-items:center; gap:6px;
+      cursor:pointer;
+      padding:2px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border:1px dashed rgba(255,255,255,.16);
+      user-select:none;
+    }
+    .term small{ color: var(--muted); font-weight:600; }
+    .tip{
+      position: relative;
+      display:inline-flex; align-items:center;
+    }
+    .tip:hover .bubble{ opacity:1; transform: translateY(0); pointer-events:auto; }
+    .bubble{
+      opacity:0; pointer-events:none;
+      position:absolute; z-index:10;
+      left:0; top:28px;
+      min-width: 260px;
+      max-width: 420px;
+      background: rgba(15,23,48,.98);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: 14px;
+      padding:10px 10px;
+      box-shadow: var(--shadow);
+      transform: translateY(-6px);
+      transition: .15s ease;
+    }
+    .bubble .t{ font-weight:800; font-size:12px; margin-bottom:6px;}
+    .bubble .d{ color:var(--muted); font-size:12px; line-height:1.45; }
+
+    /* modal glossary */
+    .modal{
+      position:fixed; inset:0; background: rgba(0,0,0,.55);
+      display:none; align-items:center; justify-content:center;
+      padding:18px; z-index:50;
+    }
+    .modal.open{ display:flex; }
+    .modal .panel{
+      width:min(920px, 100%);
+      background: rgba(17,26,51,.98);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modal .panel .top{
+      padding:14px 16px;
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      border-bottom:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+    }
+    .modal .panel .top .ttl{ font-weight:900; font-size:14px;}
+    .modal .panel .content{ padding:14px 16px; max-height: 70vh; overflow:auto; }
+    .gsearch{ margin-bottom:10px; }
+    .gitem{
+      padding:10px 12px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      background: rgba(10,16,34,.55);
+      margin-bottom:10px;
+    }
+    .gitem .k{ font-weight:900; font-size:13px; margin-bottom:6px;}
+    .gitem .v{ color:var(--muted); font-size:12px; line-height:1.55;}
+    .tag{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:3px 8px;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      color:var(--muted);
+      font-size:11px;
+      margin-left:8px;
+    }
+    .footnote{
+      margin-top:10px;
+      color: var(--muted);
+      font-size:11px;
+      line-height:1.45;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>MDR 分类交互工具（EU 2017/745 Annex VIII）</h1>
+  <div class="sub">
+    向导式下拉选择 → 自动计算最终分类（取最严格/最高风险等级）。术语解释支持 hover 气泡 + 术语库弹窗。<br/>
+    逻辑依据：你提供的《MDR EU 2017/745 分类规则检查表（公司内部文件）》 :contentReference[oaicite:1]{index=1}
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <!-- LEFT: Wizard -->
+    <section class="card">
+      <div class="hd">
+        <div class="title">① 设备信息与关键属性（下拉选择）</div>
+        <div class="btns">
+          <button class="ghost" id="btnGlossary">术语库（可搜索）</button>
+          <button class="ghost" id="btnReset">重置</button>
+        </div>
+      </div>
+
+      <div class="bd" id="wizard">
+        <div class="row">
+          <label>产品名称</label>
+          <input id="productName" type="text" placeholder="例如：一次性导尿管 / 血液输注管路 / 诊断软件..." />
+        </div>
+
+        <div class="row">
+          <label>
+            预期连续使用时长
+            <span class="tip">
+              <span class="term" data-term="duration">术语</span>
+              <span class="bubble">
+                <div class="t">使用期限（短暂/短期/长期）</div>
+                <div class="d">短暂 ≤60 分钟；短期 60 分钟–30 天；长期 &gt;30 天。</div>
+              </span>
+            </span>
+          </label>
+          <select id="duration">
+            <option value="">请选择…</option>
+            <option value="transient">短暂（≤60 min）</option>
+            <option value="short">短期（60 min–30 days）</option>
+            <option value="long">长期（>30 days）</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <label>
+            是否为有源器械
+            <span class="tip">
+              <span class="term" data-term="activeDevice">术语</span>
+              <span class="bubble">
+                <div class="t">有源器械（Active device）</div>
+                <div class="d">需要电能或其他能量来源驱动（非重力/人体自身能量）。</div>
+              </span>
+            </span>
+          </label>
+          <select id="isActive">
+            <option value="">请选择…</option>
+            <option value="no">否</option>
+            <option value="yes">是</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <label>
+            是否为软件
+            <span class="tip">
+              <span class="term" data-term="software">术语</span>
+              <span class="bubble">
+                <div class="t">软件（Software）</div>
+                <div class="d">为诊断/治疗提供“决策信息”的软件适用规则 11；驱动器械的软件通常与器械同类。</div>
+              </span>
+            </span>
+          </label>
+          <select id="isSoftware">
+            <option value="">请选择…</option>
+            <option value="no">否</option>
+            <option value="yes">是</option>
+          </select>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row">
+          <label>
+            侵入性类型
+            <span class="tip">
+              <span class="term" data-term="invasive">术语</span>
+              <span class="bubble">
+                <div class="t">侵入性器械（Invasive device）</div>
+                <div class="d">进入人体（身体孔口/外科穿透）。外科侵入性器械与“可重复使用外科器械”等有特殊分支。</div>
+              </span>
+            </span>
+          </label>
+          <select id="invasiveness">
+            <option value="">请选择…</option>
+            <option value="non">非侵入性（Non-invasive）</option>
+            <option value="bodyOrifice">身体孔口相关侵入性（非外科）</option>
+            <option value="surgTransient">外科侵入性（短暂）</option>
+            <option value="surgShort">外科侵入性（短期）</option>
+            <option value="implantLongSurg">植入式 / 长期外科侵入性</option>
+          </select>
+          <div class="hint" id="invHint"></div>
+        </div>
+
+        <div class="row" id="rowConnectActive" style="display:none;">
+          <label>
+            是否连接到 IIa/IIb/III 有源器械
+            <span class="tip">
+              <span class="term" data-term="connectActive">术语</span>
+              <span class="bubble">
+                <div class="t">连接有源器械</div>
+                <div class="d">身体孔口相关侵入性器械若用于连接 IIa/IIb/III 有源器械，通常至少 IIa（规则 5 特例分支）。</div>
+              </span>
+            </span>
+          </label>
+          <select id="connectActive">
+            <option value="">请选择…</option>
+            <option value="no">否（不连接/仅连接 I 类有源器械）</option>
+            <option value="yes">是（连接 IIa/IIb/III 类有源器械）</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowWoundedSkin" style="display:none;">
+          <label>
+            是否接触受伤皮肤/粘膜
+            <span class="tip">
+              <span class="term" data-term="woundedSkin">术语</span>
+              <span class="bubble">
+                <div class="t">受伤皮肤/粘膜</div>
+                <div class="d">病理改变/创口区域。非侵入性器械接触受伤皮肤适用规则 4。</div>
+              </span>
+            </span>
+          </label>
+          <select id="woundedSkin">
+            <option value="">请选择…</option>
+            <option value="no">否</option>
+            <option value="yes">是</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowWoundType" style="display:none;">
+          <label>受伤皮肤用途类型（规则 4）</label>
+          <select id="woundType">
+            <option value="">请选择…</option>
+            <option value="barrier">机械屏障/压缩/渗液吸收</option>
+            <option value="dermis2nd">主要用于伤及真皮且需二期愈合</option>
+            <option value="microEnv">其他（管理微环境等）</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowTransport" style="display:none;">
+          <label>
+            是否用于引导/储存血液/体液/细胞/组织等（最终输注/引入体内）
+            <span class="tip">
+              <span class="term" data-term="transportStore">规则 2</span>
+              <span class="bubble">
+                <div class="t">规则 2（非侵入性：管路/储存）</div>
+                <div class="d">引导/储存以便最终输注/施用/引入体内：通常 IIa；若用于输送或储存血液/体液/器官/组织等或连接 IIa+ 有源器械 → 可能 IIb；其他情形 → I。</div>
+              </span>
+            </span>
+          </label>
+          <select id="transportStore">
+            <option value="">请选择…</option>
+            <option value="no">否</option>
+            <option value="yes">是</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowTransportDetail" style="display:none;">
+          <label>规则 2 细分</label>
+          <select id="transportDetail">
+            <option value="">请选择…</option>
+            <option value="connectIIaPlus">可连接至 IIa 或更高类别的有源器械</option>
+            <option value="bloodOrgans">用于输送/储存血液或其他体液，或储存器官/组织/细胞（血袋除外）</option>
+            <option value="other">其他情形</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowChemChange" style="display:none;">
+          <label>
+            是否改变血液/体液/细胞/组织/植入或注入液体的生物/化学成分（规则 3）
+          </label>
+          <select id="chemChange">
+            <option value="">请选择…</option>
+            <option value="no">否</option>
+            <option value="yes">是</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowChemChangeDetail" style="display:none;">
+          <label>规则 3 细分</label>
+          <select id="chemChangeDetail">
+            <option value="">请选择…</option>
+            <option value="filterEtc">仅过滤/离心/气体交换/加热</option>
+            <option value="containsSubstanceReimplant">含物质/混合物，体外直接接触取下的细胞/组织/器官后再植入/注入</option>
+            <option value="other">其他改变生物/化学成分</option>
+          </select>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row" id="rowActiveGroup" style="display:none;">
+          <label>有源器械用途类型（规则 9–13）</label>
+          <select id="activeType">
+            <option value="">请选择…</option>
+            <option value="therapyEnergy">治疗：注入/交换能量（规则 9）</option>
+            <option value="diagnosticMonitoring">诊断/监测（规则 10）</option>
+            <option value="adminRemove">施用/去除医疗产品、体液或其他物质（规则 12）</option>
+            <option value="otherActive">其他有源器械（规则 13）</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowTherapyEnergyRisk" style="display:none;">
+          <label>能量交换是否可能造成危害（密度/部位）</label>
+          <select id="therapyEnergyRisk">
+            <option value="">请选择…</option>
+            <option value="no">否 → IIa</option>
+            <option value="yes">是 → IIb</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowDiagDetail" style="display:none;">
+          <label>诊断/监测细分（规则 10）</label>
+          <select id="diagDetail">
+            <option value="">请选择…</option>
+            <option value="visibleLightOnly">仅可见光照明患者（例：检查灯）→ I</option>
+            <option value="vitalMonitorEmergency">监测重要生理参数，变化可致紧急危险 → IIb</option>
+            <option value="ionizingRadiation">释放电离辐射用于诊断/治疗放射（含介入放射）→ IIb</option>
+            <option value="otherDiag">其他诊断/监测 → IIa</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowAdminRisk" style="display:none;">
+          <label>施用/去除过程是否具有潜在风险（物质/部位/方法）</label>
+          <select id="adminRisk">
+            <option value="">请选择…</option>
+            <option value="no">否 → IIa</option>
+            <option value="yes">是 → IIb</option>
+          </select>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row" id="rowSoftwareGroup" style="display:none;">
+          <label>软件类型（规则 11）</label>
+          <select id="softwareType">
+            <option value="">请选择…</option>
+            <option value="driveDevice">驱动/影响某器械使用（通常与器械同类）</option>
+            <option value="decisionInfo">为诊断/治疗提供“决策信息”</option>
+            <option value="monitorPhysio">用于监测生理过程</option>
+            <option value="otherSoftware">其他软件</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowSoftwareImpact" style="display:none;">
+          <label>决策影响等级（规则 11）</label>
+          <select id="softwareImpact">
+            <option value="">请选择…</option>
+            <option value="deathOrIrreversible">可能导致死亡/不可逆恶化 → III</option>
+            <option value="seriousOrSurgery">可能导致严重恶化或需外科干预 → IIb</option>
+            <option value="other">其他 → IIa</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowMonitorEmergency" style="display:none;">
+          <label>监测是否为重要生理参数且变化可致紧急危险</label>
+          <select id="monitorEmergency">
+            <option value="">请选择…</option>
+            <option value="no">否 → IIa</option>
+            <option value="yes">是 → IIb</option>
+          </select>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row">
+          <label>
+            特殊规则触发（可多选）
+            <span class="hint">如果命中特殊规则，通常会把分类直接抬升到 IIa/IIb/III。</span>
+          </label>
+          <select id="specialRule">
+            <option value="">请选择…（可选）</option>
+            <option value="none">无</option>
+            <option value="r14">规则 14：含药械组合（物质为医疗产品且起辅助作用）→ III</option>
+            <option value="r15">规则 15：避孕/预防性病传播 → IIb（植入/长期侵入 → III）</option>
+            <option value="r16">规则 16：消毒/灭菌（侵入器械终点/溶液等）→ IIa/IIb</option>
+            <option value="r17">规则 17：记录 X 射线辐射生成的诊断图像 → IIa</option>
+            <option value="r18">规则 18：非活性人体/动物源组织/细胞衍生物 → III（仅接触无损皮肤除外）</option>
+            <option value="r19">规则 19：含纳米材料 → IIa/IIb/III</option>
+            <option value="r20">规则 20：吸入方式施用（非外科侵入性）→ IIa（显著影响/危及生命 → IIb）</option>
+            <option value="r21">规则 21：由物质/混合物组成，经孔口进入或施加皮肤且可吸收/喷洒 → IIa/IIb/III</option>
+            <option value="r22">规则 22：集成诊断功能为治疗主要因素（闭环/自动体外除颤等）→ III</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowR15Implant" style="display:none;">
+          <label>规则 15：是否为植入式或长期侵入性</label>
+          <select id="r15Implant">
+            <option value="">请选择…</option>
+            <option value="no">否 → IIb</option>
+            <option value="yes">是 → III</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowR16EndPoint" style="display:none;">
+          <label>规则 16：是否为侵入性器械终点消毒（溶液/清洗消毒器等）</label>
+          <select id="r16EndPoint">
+            <option value="">请选择…</option>
+            <option value="no">否 → IIa</option>
+            <option value="yes">是 → IIb</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowR19Nano" style="display:none;">
+          <label>规则 19：纳米材料潜在内照射</label>
+          <select id="r19Nano">
+            <option value="">请选择…</option>
+            <option value="negligible">可忽略 → IIa</option>
+            <option value="low">低 → IIb</option>
+            <option value="mediumHigh">中等/高 → III</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowR20Severe" style="display:none;">
+          <label>规则 20：是否显著影响有效性/安全性或用于危及生命情形</label>
+          <select id="r20Severe">
+            <option value="">请选择…</option>
+            <option value="no">否 → IIa</option>
+            <option value="yes">是 → IIb</option>
+          </select>
+        </div>
+
+        <div class="row" id="rowR21Absorb" style="display:none;">
+          <label>规则 21：吸收/作用部位</label>
+          <select id="r21Absorb">
+            <option value="">请选择…</option>
+            <option value="systemic">或其代谢物系统性吸收以实现用途 → III</option>
+            <option value="stomachLower">于胃/下消化道实现用途或代谢物系统吸收 → III</option>
+            <option value="skinNasalOralUpper">施用于皮肤/鼻腔/咽部以上口腔并在腔体内实现用途 → IIa</option>
+            <option value="other">其他 → IIb</option>
+          </select>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row">
+          <label>若最终为 Class I：是否“无菌/测量功能”</label>
+          <select id="classIRefine">
+            <option value="">不适用/先不选</option>
+            <option value="plain">Class I（普通）</option>
+            <option value="sterile">Class Is（无菌）</option>
+            <option value="measuring">Class Im（测量功能）</option>
+          </select>
+          <div class="hint">只有当计算结果为 Class I 时才会采用该细分。</div>
+        </div>
+      </div>
+
+      <div class="result">
+        <div class="pillbar" id="pickedSummary"></div>
+
+        <div class="badge b1" id="finalBadge">最终分类：—</div>
+        <div class="mini" id="finalExplain">请选择左侧下拉项后，这里会自动给出分类结果与触发规则。</div>
+
+        <div class="rulebox">
+          <h3>触发规则（可追溯）</h3>
+          <ul id="ruleTrace">
+            <li>等待你的选择…</li>
+          </ul>
+        </div>
+
+        <div class="footnote">
+          说明：该工具按检查表逻辑进行“规则匹配 + 取最严格（最高风险等级）”的计算，并提供术语解释；实际合规仍需结合 IFU、设计/材料、预期用途、临床情景等进行最终确认。 :contentReference[oaicite:2]{index=2}
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Quick help + examples -->
+    <aside class="card">
+      <div class="hd">
+        <div class="title">② 快速提示（你在做选择时可对照）</div>
+        <button class="ghost" id="btnExample">填充示例</button>
+      </div>
+      <div class="bd">
+        <div class="rulebox">
+          <h3>分类优先级（从高到低）</h3>
+          <ul>
+            <li><b>特殊规则（14–22）</b>通常可直接抬升到 IIa/IIb/III（例如含药械组合、闭环系统、纳米材料等）。</li>
+            <li><b>有源器械（规则 9–13）</b>：治疗能量交换、诊断监测、电离辐射、施用/去除物质等。</li>
+            <li><b>侵入性器械（规则 5–8）</b>：身体孔口、外科侵入性、植入式/长期外科侵入性。</li>
+            <li><b>非侵入性器械（规则 1–4）</b>：一般 I；管路/储存、改变体液成分、伤口敷料会提升到 IIa/IIb/III。</li>
+            <li>当多个规则同时适用时，取<b>最严格/最高等级</b>。</li>
+          </ul>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="rulebox">
+          <h3>你文件里常见术语（hover 可看简释）</h3>
+          <div class="mini">
+            <span class="tip"><span class="term" data-term="bodyOrifice">身体孔口</span><span class="bubble"><div class="t">身体孔口</div><div class="d">天然开口、眼球外表面、或永久性人工开口（如造口）。</div></span></span>
+            &nbsp;&nbsp;
+            <span class="tip"><span class="term" data-term="surgInvasive">外科侵入性器械</span><span class="bubble"><div class="t">外科侵入性器械</div><div class="d">从体表穿透进入体内；或通过孔口黏膜穿透；或不通过孔口穿透的器械。</div></span></span>
+            &nbsp;&nbsp;
+            <span class="tip"><span class="term" data-term="centralCirculation">中央循环系统</span><span class="bubble"><div class="t">中央循环系统</div><div class="d">包括肺动脉、主动脉、冠状动脉、颈动脉、脑动脉、腔静脉、肺静脉等。</div></span></span>
+            &nbsp;&nbsp;
+            <span class="tip"><span class="term" data-term="cns">中枢神经系统</span><span class="bubble"><div class="t">中枢神经系统</div><div class="d">脑、脑膜、脊髓。</div></span></span>
+          </div>
+          <div class="mini" style="margin-top:10px;">
+            如果你希望我把“规则 5–8 里关于心脏/中央循环/中枢神经系统/生物效应/可吸收/电离辐射/给药”等异常分支也做成更多下拉细分，我可以继续帮你扩展。
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="rulebox">
+          <h3>建议你在网页里补充的“专业展示点”</h3>
+          <ul>
+            <li>每个下拉项右侧显示“触发哪条规则、为何提升风险等级”。</li>
+            <li>保存/导出：把用户选择与结果导出为 JSON / PDF（审计追溯）。</li>
+            <li>多语言：中英术语对照（你做海外客户沟通会很加分）。</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Glossary Modal -->
+<div class="modal" id="glossaryModal" role="dialog" aria-modal="true" aria-label="术语库">
+  <div class="panel">
+    <div class="top">
+      <div class="ttl">术语库（搜索）</div>
+      <div class="btns">
+        <button class="ghost" id="btnCloseGlossary">关闭</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="gsearch">
+        <input id="glossarySearch" type="text" placeholder="输入关键词：例如 侵入性 / 短暂 / 中枢 / 决策信息 / 纳米…" />
+        <div class="hint">提示：也支持英文关键词（active / invasive / decision）。</div>
+      </div>
+      <div id="glossaryList"></div>
+      <div class="footnote">术语与规则摘要来自你上传的 MDR 分类检查表。 :contentReference[oaicite:3]{index=3}</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------------------------
+  // Glossary (terminology)
+  // ---------------------------
+  const glossary = [
+    { key:"使用期限（短暂/短期/长期）", tags:["duration","time"], val:"短暂：预期正常连续使用 ≤60 分钟；短期：60 分钟–30 天；长期：>30 天。" },
+    { key:"身体孔口（Body orifice）", tags:["bodyOrifice","invasive"], val:"身体任何天然开口，以及眼球外表面，或永久性人工开口（如造口）。" },
+    { key:"外科侵入性器械（Surgically invasive device）", tags:["surgInvasive","invasive"], val:"从体表穿透进入体内（含通过孔口黏膜穿透）；或不通过孔口穿透进入体内的器械。" },
+    { key:"可重复使用外科器械（Reusable surgical instrument）", tags:["reusableSurgery"], val:"通过切割/钻/锯/刮/削/夹/剪等用于外科使用，不连接有源器械，制造商预期经清洁/消毒/灭菌后可再次使用。" },
+    { key:"有源治疗器械（Active therapeutic device）", tags:["activeDevice","therapy"], val:"支持/更改/替换/恢复生物学功能或结构，以治疗或缓解疾病/损伤/残障的有源器械。" },
+    { key:"用于诊断和监测的有源器械（Active device for diagnosis/monitoring）", tags:["diagnostic","monitoring"], val:"用于检测、诊断、监测或治疗生理状态/疾病/先天畸形的有源器械（单独或组合）。" },
+    { key:"中央循环系统（Central circulatory system）", tags:["centralCirculation"], val:"包括肺动脉、升主动脉、弓主动脉、降主动脉分叉、冠状动脉、颈动脉、脑动脉、腔静脉、肺静脉等。" },
+    { key:"中枢神经系统（Central nervous system）", tags:["cns"], val:"脑、脑膜、脊髓。" },
+    { key:"受伤的皮肤或粘膜（Wounded skin/mucosa）", tags:["woundedSkin"], val:"呈现病理变化或与疾病/伤口变化相关的皮肤或粘膜区域。" },
+    { key:"软件（Software）", tags:["software","decision"], val:"驱动某器械的软件通常与器械同类；独立软件按自身分类。提供诊断/治疗“决策信息”的软件适用规则 11。" },
+    { key:"规则 1（非侵入性）", tags:["rule1"], val:"所有非侵入性器械一般归为 Class I，除非其他规则适用。" },
+    { key:"规则 2（非侵入性：引导/储存）", tags:["rule2"], val:"用于引导/储存血液/体液/组织等以便最终输注/引入体内：通常 IIa；特定情形可到 IIb；其他情形可为 I。" },
+    { key:"规则 3（非侵入性：改变体液/组织成分）", tags:["rule3"], val:"改变血液/体液/细胞/组织等生物/化学成分：通常 IIb；若仅过滤/离心/气体交换/加热可为 IIa；特定再植入情形可到 III。" },
+    { key:"规则 4（非侵入性：伤口敷料）", tags:["rule4"], val:"接触受伤皮肤/粘膜：机械屏障/压缩/吸收→I；真皮二期愈合→IIb；其他（管理微环境等）→IIa。" },
+    { key:"规则 5–8（侵入性）", tags:["rule5","rule6","rule7","rule8"], val:"身体孔口相关侵入性、外科侵入性、植入式/长期外科侵入性器械按持续时间与异常分支提升到 I/IIa/IIb/III。" },
+    { key:"规则 9–13（有源器械）", tags:["rule9","rule10","rule11","rule12","rule13"], val:"治疗能量交换（9）、诊断监测（10）、软件决策信息（11）、施用/去除物质（12）、其他有源（13）。" },
+    { key:"规则 14（含药械组合）", tags:["rule14"], val:"包含作为整体必需部分的“医疗产品物质”，且对器械起辅助作用 → Class III。" },
+    { key:"规则 15（避孕/预防性病传播）", tags:["rule15"], val:"一般 IIb；若为植入式或长期侵入性器械 → III。" },
+    { key:"规则 16（消毒/灭菌）", tags:["rule16"], val:"用于医疗器械消毒/灭菌一般 IIa；若作为处理终点专门用于侵入性器械消毒（溶液/清洗消毒器等）→ IIb。" },
+    { key:"规则 17（X 射线图像记录）", tags:["rule17"], val:"专门用于记录 X 射线辐射生成的诊断图像 → IIa。" },
+    { key:"规则 18（人体/动物源组织衍生物）", tags:["rule18"], val:"利用非活性或处理为非活性的人体/动物源组织或细胞衍生物制成 → III（仅直接接触无损皮肤除外）。" },
+    { key:"规则 19（纳米材料）", tags:["rule19","nano"], val:"潜在内照射中等/高→III；低→IIb；可忽略→IIa。" },
+    { key:"规则 20（吸入方式施用）", tags:["rule20"], val:"非外科侵入性且预期吸入施用→IIa；若显著影响有效性/安全性或用于危及生命情形→IIb。" },
+    { key:"规则 21（物质/混合物：吸收/喷洒）", tags:["rule21"], val:"经孔口进入或施加皮肤且可吸收/喷洒：系统吸收实现用途→III；皮肤/鼻腔/咽部以上口腔局部实现用途→IIa；其他→IIb。" },
+    { key:"规则 22（闭环/集成诊断为主要因素）", tags:["rule22"], val:"集成诊断功能为患者采用该器械治疗的主要因素（闭环系统/自动体外除颤器等）→III。" },
+    { key:"Class I 细分（Is/Im）", tags:["classI","Is","Im"], val:"若最终分类为 Class I：无菌 → Class Is；具有测量功能 → Class Im；否则普通 Class I。" },
+  ];
+
+  const $ = (id)=>document.getElementById(id);
+
+  const el = {
+    productName: $("productName"),
+    duration: $("duration"),
+    isActive: $("isActive"),
+    isSoftware: $("isSoftware"),
+    invasiveness: $("invasiveness"),
+    connectActive: $("connectActive"),
+    woundedSkin: $("woundedSkin"),
+    woundType: $("woundType"),
+    transportStore: $("transportStore"),
+    transportDetail: $("transportDetail"),
+    chemChange: $("chemChange"),
+    chemChangeDetail: $("chemChangeDetail"),
+    activeType: $("activeType"),
+    therapyEnergyRisk: $("therapyEnergyRisk"),
+    diagDetail: $("diagDetail"),
+    adminRisk: $("adminRisk"),
+    softwareType: $("softwareType"),
+    softwareImpact: $("softwareImpact"),
+    monitorEmergency: $("monitorEmergency"),
+    specialRule: $("specialRule"),
+    r15Implant: $("r15Implant"),
+    r16EndPoint: $("r16EndPoint"),
+    r19Nano: $("r19Nano"),
+    r20Severe: $("r20Severe"),
+    r21Absorb: $("r21Absorb"),
+    classIRefine: $("classIRefine"),
+    invHint: $("invHint"),
+    pickedSummary: $("pickedSummary"),
+    finalBadge: $("finalBadge"),
+    finalExplain: $("finalExplain"),
+    ruleTrace: $("ruleTrace"),
+    // rows
+    rowConnectActive: $("rowConnectActive"),
+    rowWoundedSkin: $("rowWoundedSkin"),
+    rowWoundType: $("rowWoundType"),
+    rowTransport: $("rowTransport"),
+    rowTransportDetail: $("rowTransportDetail"),
+    rowChemChange: $("rowChemChange"),
+    rowChemChangeDetail: $("rowChemChangeDetail"),
+    rowActiveGroup: $("rowActiveGroup"),
+    rowTherapyEnergyRisk: $("rowTherapyEnergyRisk"),
+    rowDiagDetail: $("rowDiagDetail"),
+    rowAdminRisk: $("rowAdminRisk"),
+    rowSoftwareGroup: $("rowSoftwareGroup"),
+    rowSoftwareImpact: $("rowSoftwareImpact"),
+    rowMonitorEmergency: $("rowMonitorEmergency"),
+    rowR15Implant: $("rowR15Implant"),
+    rowR16EndPoint: $("rowR16EndPoint"),
+    rowR19Nano: $("rowR19Nano"),
+    rowR20Severe: $("rowR20Severe"),
+    rowR21Absorb: $("rowR21Absorb"),
+  };
+
+  // Class ranking
+  const rank = { "I":1, "IIa":2, "IIb":3, "III":4 };
+  function maxClass(classes){
+    let best="I";
+    for(const c of classes){
+      if(!c) continue;
+      if(rank[c] > rank[best]) best=c;
+    }
+    return best;
+  }
+
+  // UI row visibility controller
+  function show(row, yes){ row.style.display = yes ? "" : "none"; }
+  function clearSelect(sel){ sel.value=""; }
+
+  function updateVisibility(){
+    // invasiveness hint + relevant rows
+    const inv = el.invasiveness.value;
+    el.invHint.textContent = inv
+      ? ({
+          non:"非侵入性：优先考虑规则 1–4。",
+          bodyOrifice:"身体孔口相关侵入性（非外科）：优先规则 5。",
+          surgTransient:"外科侵入性（短暂）：优先规则 6。",
+          surgShort:"外科侵入性（短期）：优先规则 7。",
+          implantLongSurg:"植入式/长期外科侵入性：优先规则 8。"
+        }[inv] || "")
+      : "";
+
+    // connectActive only for bodyOrifice
+    show(el.rowConnectActive, inv==="bodyOrifice");
+
+    // Non-invasive detail blocks
+    const nonInv = inv==="non";
+    show(el.rowWoundedSkin, nonInv);
+    show(el.rowTransport, nonInv);
+    show(el.rowChemChange, nonInv);
+
+    // Wound details
+    show(el.rowWoundType, nonInv && el.woundedSkin.value==="yes");
+
+    // Rule 2 details
+    show(el.rowTransportDetail, nonInv && el.transportStore.value==="yes");
+
+    // Rule 3 details
+    show(el.rowChemChangeDetail, nonInv && el.chemChange.value==="yes");
+
+    // Active blocks
+    show(el.rowActiveGroup, el.isActive.value==="yes");
+    show(el.rowTherapyEnergyRisk, el.isActive.value==="yes" && el.activeType.value==="therapyEnergy");
+    show(el.rowDiagDetail, el.isActive.value==="yes" && el.activeType.value==="diagnosticMonitoring");
+    show(el.rowAdminRisk, el.isActive.value==="yes" && el.activeType.value==="adminRemove");
+
+    // Software blocks
+    show(el.rowSoftwareGroup, el.isSoftware.value==="yes");
+    show(el.rowSoftwareImpact, el.isSoftware.value==="yes" && el.softwareType.value==="decisionInfo");
+    show(el.rowMonitorEmergency, el.isSoftware.value==="yes" && el.softwareType.value==="monitorPhysio");
+
+    // Special rule extra inputs
+    const sr = el.specialRule.value;
+    show(el.rowR15Implant, sr==="r15");
+    show(el.rowR16EndPoint, sr==="r16");
+    show(el.rowR19Nano, sr==="r19");
+    show(el.rowR20Severe, sr==="r20");
+    show(el.rowR21Absorb, sr==="r21");
+  }
+
+  // Build summary pills
+  function pill(k,v){
+    if(!v) return "";
+    return `<div class="pill"><span class="k">${k}</span><span>${v}</span></div>`;
+  }
+
+  function compute(){
+    const traces = [];
+    const candidates = [];
+
+    const name = el.productName.value?.trim();
+    const duration = el.duration.value;
+    const isActive = el.isActive.value;
+    const isSoftware = el.isSoftware.value;
+    const inv = el.invasiveness.value;
+
+    // 0) Special rules (14-22) – if selected, add candidate class
+    const sr = el.specialRule.value;
+    if(sr && sr!=="none" && sr!==""){
+      if(sr==="r14"){ candidates.push("III"); traces.push("规则 14：含药械组合（辅助药物成分）→ Class III"); }
+      if(sr==="r15"){
+        if(el.r15Implant.value==="yes"){ candidates.push("III"); traces.push("规则 15：避孕/预防性病传播 + 植入/长期侵入 → Class III"); }
+        else if(el.r15Implant.value==="no"){ candidates.push("IIb"); traces.push("规则 15：避孕/预防性病传播 → Class IIb"); }
+        else { traces.push("规则 15：已选择但未填写“是否植入/长期侵入”"); }
+      }
+      if(sr==="r16"){
+        if(el.r16EndPoint.value==="yes"){ candidates.push("IIb"); traces.push("规则 16：侵入器械终点消毒/溶液/清洗消毒器 → Class IIb"); }
+        else if(el.r16EndPoint.value==="no"){ candidates.push("IIa"); traces.push("规则 16：一般消毒/灭菌器械 → Class IIa"); }
+        else { traces.push("规则 16：已选择但未填写细分"); }
+      }
+      if(sr==="r17"){ candidates.push("IIa"); traces.push("规则 17：X 射线图像记录 → Class IIa"); }
+      if(sr==="r18"){ candidates.push("III"); traces.push("规则 18：人体/动物源组织/细胞衍生物 → Class III（除仅接触无损皮肤）"); }
+      if(sr==="r19"){
+        const v = el.r19Nano.value;
+        if(v==="mediumHigh"){ candidates.push("III"); traces.push("规则 19：纳米材料内照射中等/高 → Class III"); }
+        else if(v==="low"){ candidates.push("IIb"); traces.push("规则 19：纳米材料内照射低 → Class IIb"); }
+        else if(v==="negligible"){ candidates.push("IIa"); traces.push("规则 19：纳米材料内照射可忽略 → Class IIa"); }
+        else { traces.push("规则 19：已选择但未填写“内照射水平”"); }
+      }
+      if(sr==="r20"){
+        const v = el.r20Severe.value;
+        if(v==="yes"){ candidates.push("IIb"); traces.push("规则 20：吸入施用 + 显著影响/危及生命 → Class IIb"); }
+        else if(v==="no"){ candidates.push("IIa"); traces.push("规则 20：吸入施用（一般）→ Class IIa"); }
+        else { traces.push("规则 20：已选择但未填写细分"); }
+      }
+      if(sr==="r21"){
+        const v = el.r21Absorb.value;
+        if(v==="systemic"){ candidates.push("III"); traces.push("规则 21：系统性吸收实现用途 → Class III"); }
+        else if(v==="stomachLower"){ candidates.push("III"); traces.push("规则 21：胃/下消化道实现用途或系统吸收 → Class III"); }
+        else if(v==="skinNasalOralUpper"){ candidates.push("IIa"); traces.push("规则 21：皮肤/鼻腔/咽部以上口腔局部用途 → Class IIa"); }
+        else if(v==="other"){ candidates.push("IIb"); traces.push("规则 21：其他 → Class IIb"); }
+        else { traces.push("规则 21：已选择但未填写细分"); }
+      }
+      if(sr==="r22"){ candidates.push("III"); traces.push("规则 22：闭环/集成诊断为主要治疗因素 → Class III"); }
+    }
+
+    // 1) Active device rules (9-13)
+    if(isActive==="yes"){
+      const at = el.activeType.value;
+      if(at==="therapyEnergy"){
+        const riskv = el.therapyEnergyRisk.value;
+        if(riskv==="yes"){ candidates.push("IIb"); traces.push("规则 9：治疗能量交换可能造成危害 → Class IIb"); }
+        else if(riskv==="no"){ candidates.push("IIa"); traces.push("规则 9：治疗能量交换（一般）→ Class IIa"); }
+        else traces.push("规则 9：未选择“是否可能造成危害”");
+      }else if(at==="diagnosticMonitoring"){
+        const dv = el.diagDetail.value;
+        if(dv==="visibleLightOnly"){ candidates.push("I"); traces.push("规则 10：仅可见光照明 → Class I"); }
+        else if(dv==="vitalMonitorEmergency"){ candidates.push("IIb"); traces.push("规则 10：监测重要生理参数且变化可致紧急危险 → Class IIb"); }
+        else if(dv==="ionizingRadiation"){ candidates.push("IIb"); traces.push("规则 10：电离辐射诊断/治疗放射（含介入放射）→ Class IIb"); }
+        else if(dv==="otherDiag"){ candidates.push("IIa"); traces.push("规则 10：其他诊断/监测 → Class IIa"); }
+        else traces.push("规则 10：未选择细分");
+      }else if(at==="adminRemove"){
+        const v = el.adminRisk.value;
+        if(v==="yes"){ candidates.push("IIb"); traces.push("规则 12：施用/去除物质具有潜在风险 → Class IIb"); }
+        else if(v==="no"){ candidates.push("IIa"); traces.push("规则 12：施用/去除物质（一般）→ Class IIa"); }
+        else traces.push("规则 12：未选择风险判断");
+      }else if(at==="otherActive"){
+        candidates.push("I");
+        traces.push("规则 13：其他有源器械 → Class I");
+      }else{
+        traces.push("有源器械：未选择用途类型（规则 9–13）");
+      }
+    }
+
+    // 2) Software rule (11) as independent driver (if user chooses)
+    if(isSoftware==="yes"){
+      const st = el.softwareType.value;
+      if(st==="decisionInfo"){
+        const imp = el.softwareImpact.value;
+        if(imp==="deathOrIrreversible"){ candidates.push("III"); traces.push("规则 11：决策信息可能导致死亡/不可逆恶化 → Class III"); }
+        else if(imp==="seriousOrSurgery"){ candidates.push("IIb"); traces.push("规则 11：决策信息可能导致严重恶化/需外科干预 → Class IIb"); }
+        else if(imp==="other"){ candidates.push("IIa"); traces.push("规则 11：决策信息（其他）→ Class IIa"); }
+        else traces.push("规则 11：未选择决策影响等级");
+      }else if(st==="monitorPhysio"){
+        const em = el.monitorEmergency.value;
+        if(em==="yes"){ candidates.push("IIb"); traces.push("规则 11：监测重要生理参数且变化可致紧急危险 → Class IIb"); }
+        else if(em==="no"){ candidates.push("IIa"); traces.push("规则 11：监测生理过程（一般）→ Class IIa"); }
+        else traces.push("规则 11：未选择是否紧急危险");
+      }else if(st==="otherSoftware"){
+        candidates.push("I"); traces.push("规则 11：其他软件 → Class I");
+      }else if(st==="driveDevice"){
+        traces.push("软件：驱动器械（通常与器械同类）— 请以器械路径为主");
+      }else{
+        traces.push("软件：未选择软件类型（规则 11）");
+      }
+    }
+
+    // 3) Invasiveness / Non-invasive rules (1-8)
+    if(inv==="non"){
+      // rule 4 (wounded skin) if yes
+      if(el.woundedSkin.value==="yes"){
+        const wt = el.woundType.value;
+        if(wt==="barrier"){ candidates.push("I"); traces.push("规则 4：机械屏障/压缩/渗液吸收 → Class I"); }
+        else if(wt==="dermis2nd"){ candidates.push("IIb"); traces.push("规则 4：真皮二期愈合伤口 → Class IIb"); }
+        else if(wt==="microEnv"){ candidates.push("IIa"); traces.push("规则 4：其他（管理微环境等）→ Class IIa"); }
+        else traces.push("规则 4：已选择接触受伤皮肤/粘膜，但未选择用途类型");
+      }
+      // rule 2
+      if(el.transportStore.value==="yes"){
+        const td = el.transportDetail.value;
+        if(td==="connectIIaPlus"){ candidates.push("IIb"); traces.push("规则 2：可连接至 IIa+ 有源器械 → Class IIb"); }
+        else if(td==="bloodOrgans"){ candidates.push("IIb"); traces.push("规则 2：输送/储存血液/体液/器官/组织/细胞（血袋除外）→ Class IIb"); }
+        else if(td==="other"){ candidates.push("I"); traces.push("规则 2：其他情形 → Class I"); }
+        else traces.push("规则 2：已选择但未选择细分");
+        // base says IIa in some cases, but your checklist shows IIa/IIb/I logic; we map as above and rely on strictest.
+        // If you want, we can add more explicit IIa branch.
+      }
+
+      // rule 3
+      if(el.chemChange.value==="yes"){
+        const cd = el.chemChangeDetail.value;
+        if(cd==="filterEtc"){ candidates.push("IIa"); traces.push("规则 3：仅过滤/离心/气体交换/加热 → Class IIa"); }
+        else if(cd==="containsSubstanceReimplant"){ candidates.push("III"); traces.push("规则 3：含物质且体外接触后再植入/注入 → Class III"); }
+        else if(cd==="other"){ candidates.push("IIb"); traces.push("规则 3：改变生物/化学成分（一般）→ Class IIb"); }
+        else traces.push("规则 3：已选择但未选择细分");
+      }
+
+      // rule 1 default
+      if(candidates.length===0){
+        candidates.push("I");
+        traces.push("规则 1：非侵入性器械默认 → Class I（无其他规则触发）");
+      }else{
+        traces.push("规则 1：非侵入性默认规则已被更严格规则覆盖（如适用）");
+      }
+    }
+
+    if(inv==="bodyOrifice"){
+      // rule 5 simplified
+      if(el.connectActive.value==="yes"){
+        candidates.push("IIa");
+        traces.push("规则 5：身体孔口相关侵入性 + 连接 IIa/IIb/III 有源器械 → Class IIa");
+      }else if(el.connectActive.value==="no"){
+        // by duration
+        if(duration==="transient"){ candidates.push("I"); traces.push("规则 5：身体孔口相关侵入性（短暂）→ Class I"); }
+        else if(duration==="short"){ candidates.push("IIa"); traces.push("规则 5：身体孔口相关侵入性（短期）→ Class IIa（存在例外部位需进一步判断）"); }
+        else if(duration==="long"){ candidates.push("IIb"); traces.push("规则 5：身体孔口相关侵入性（长期）→ Class IIb（存在例外部位需进一步判断）"); }
+        else traces.push("规则 5：请先选择使用期限");
+      }else{
+        traces.push("规则 5：请先选择是否连接 IIa/IIb/III 有源器械");
+      }
+    }
+
+    if(inv==="surgTransient"){
+      candidates.push("IIa");
+      traces.push("规则 6：短暂使用外科侵入性器械默认 → Class IIa（存在多项例外可升/降级）");
+    }
+    if(inv==="surgShort"){
+      candidates.push("IIa");
+      traces.push("规则 7：短期使用外科侵入性器械默认 → Class IIa（存在多项例外可升到 IIb/III）");
+    }
+    if(inv==="implantLongSurg"){
+      candidates.push("IIb");
+      traces.push("规则 8：植入式/长期外科侵入性器械默认 → Class IIb（存在多项例外可升到 III）");
+    }
+
+    // 4) Decide final class = strictest
+    let finalC = maxClass(candidates.length? candidates : ["I"]);
+
+    // refine Class I to Is/Im if selected
+    let finalLabel = finalC;
+    if(finalC==="I"){
+      if(el.classIRefine.value==="sterile") finalLabel = "Is";
+      if(el.classIRefine.value==="measuring") finalLabel = "Im";
+      if(el.classIRefine.value==="plain") finalLabel = "I";
+    }
+
+    // Badge styling
+    el.finalBadge.classList.remove("b1","b2","b3");
+    if(finalC==="I") el.finalBadge.classList.add("b1");
+    if(finalC==="IIa" || finalC==="IIb") el.finalBadge.classList.add("b2");
+    if(finalC==="III") el.finalBadge.classList.add("b3");
+
+    const cnMap = { I:"Class I", IIa:"Class IIa", IIb:"Class IIb", III:"Class III", Is:"Class Is（无菌）", Im:"Class Im（测量功能）" };
+    el.finalBadge.textContent = `最终分类：${cnMap[finalLabel] || finalLabel}`;
+
+    // Explanation
+    const showName = name ? `【${name}】` : "该产品";
+    el.finalExplain.textContent =
+      `${showName} 当前触发候选分类：${candidates.length? candidates.join(" / ") : "—"}；最终取最高等级（最严格规则）。`;
+
+    // Trace list
+    el.ruleTrace.innerHTML = traces.length
+      ? traces.map(t=>`<li>${escapeHtml(t)}</li>`).join("")
+      : "<li>未触发任何规则（请检查选择项）</li>";
+
+    // summary pills
+    el.pickedSummary.innerHTML = [
+      pill("期限", duration ? ({transient:"短暂",short:"短期",long:"长期"}[duration]||duration) : ""),
+      pill("有源", isActive ? (isActive==="yes"?"是":"否") : ""),
+      pill("软件", isSoftware ? (isSoftware==="yes"?"是":"否") : ""),
+      pill("侵入性", inv ? ({
+        non:"非侵入性", bodyOrifice:"身体孔口相关侵入", surgTransient:"外科侵入（短暂）",
+        surgShort:"外科侵入（短期）", implantLongSurg:"植入/长期外科侵入"
+      }[inv]||inv) : ""),
+      pill("特殊规则", sr && sr!=="none" ? ({
+        r14:"R14 含药械组合", r15:"R15 避孕/性病预防", r16:"R16 消毒/灭菌", r17:"R17 X 射线图像记录",
+        r18:"R18 组织/细胞衍生物", r19:"R19 纳米材料", r20:"R20 吸入施用", r21:"R21 物质/混合物吸收", r22:"R22 闭环/集成诊断"
+      }[sr]||sr) : "")
+    ].filter(Boolean).join("");
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[m]));
+  }
+
+  // Wire up events
+  const watchIds = [
+    "productName","duration","isActive","isSoftware","invasiveness",
+    "connectActive","woundedSkin","woundType","transportStore","transportDetail",
+    "chemChange","chemChangeDetail","activeType","therapyEnergyRisk","diagDetail","adminRisk",
+    "softwareType","softwareImpact","monitorEmergency",
+    "specialRule","r15Implant","r16EndPoint","r19Nano","r20Severe","r21Absorb",
+    "classIRefine"
+  ];
+  for(const id of watchIds){
+    $(id).addEventListener("input", ()=>{ updateVisibility(); compute(); });
+    $(id).addEventListener("change", ()=>{ updateVisibility(); compute(); });
+  }
+
+  // Reset
+  $("btnReset").addEventListener("click", ()=>{
+    el.productName.value="";
+    for(const id of watchIds){
+      if(id==="productName") continue;
+      $(id).value="";
+    }
+    // hide rows & compute
+    updateVisibility();
+    compute();
+  });
+
+  // Example fill
+  $("btnExample").addEventListener("click", ()=>{
+    el.productName.value="示例：血液输注管路（演示）";
+    el.duration.value="short";
+    el.isActive.value="no";
+    el.isSoftware.value="no";
+    el.invasiveness.value="non";
+    el.transportStore.value="yes";
+    el.transportDetail.value="bloodOrgans";
+    el.woundedSkin.value="no";
+    el.chemChange.value="no";
+    el.specialRule.value="none";
+    updateVisibility();
+    compute();
+  });
+
+  // Glossary modal
+  const modal = $("glossaryModal");
+  const list = $("glossaryList");
+  const search = $("glossarySearch");
+
+  function renderGlossary(q=""){
+    const query = q.trim().toLowerCase();
+    const items = glossary.filter(g=>{
+      const hay = (g.key+" "+g.val+" "+(g.tags||[]).join(" ")).toLowerCase();
+      return !query || hay.includes(query);
+    });
+    list.innerHTML = items.map(g=>`
+      <div class="gitem">
+        <div class="k">${escapeHtml(g.key)} ${g.tags?.length ? `<span class="tag">${escapeHtml(g.tags[0])}</span>`:""}</div>
+        <div class="v">${escapeHtml(g.val)}</div>
+      </div>
+    `).join("") || `<div class="mini">没有匹配结果。</div>`;
+  }
+
+  $("btnGlossary").addEventListener("click", ()=>{
+    modal.classList.add("open");
+    search.value="";
+    renderGlossary("");
+    search.focus();
+  });
+  $("btnCloseGlossary").addEventListener("click", ()=> modal.classList.remove("open"));
+  modal.addEventListener("click", (e)=>{ if(e.target===modal) modal.classList.remove("open"); });
+  search.addEventListener("input", ()=> renderGlossary(search.value));
+
+  // Init
+  updateVisibility();
+  compute();
+</script>
+</body>
+</html>
